@@ -1,0 +1,536 @@
+---
+title: "Financial Performance Analysis Report"
+author: "Shilin QIU"
+date: "27 November, 2025"
+output:
+  pdf_document:
+    latex_engine: xelatex
+knitr:
+  opts_chunk: 
+    warning: false
+    message: false
+bibliography: ref.bib
+cal: nature.csl
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE
+)
+```
+
+Total Word Count: 1523
+
+# 1.Introduction
+
+Amazon was founded in 1995 and is the world's largest e-commerce company[@val1995]. It is also one of the earliest companies to enter the e-commerce industry. Amazon started with the online sale of books and has since continuously expanded its business scope. It has now developed into the world's most diverse online retail enterprise in terms of the variety and quantity of goods, and is also the world's largest provider of cloud computing services.
+
+This report will conduct a comprehensive analysis of Amazon's financial performance, mainly focusing on the company's profitability, return on investment, and financing strategies, and will also explore the impact on the company's overall future. At the same time, the relevant financial performance of competitors in the company's industry will be combined to conduct a more in-depth and thorough analysis of Amazon.
+
+# 2.Identifying the Question
+
+The central questions guiding this analysis include:
+
+-   What is the impact of the transformation in profitability on Amazon's future development?
+
+-   Whether the capital expenditures can be translated into future investment returns for Amazon Company?
+
+-   What impact does financing strategy have on a company's financial risk structure?
+
+# 3.Accounting Analytics
+
+## 3.1 Data Preparation
+
+Before delving into the financial analysis, I prepare my dataset.
+
+### 3.1.1 Amazon Company Data
+
+I will begin by importing our comprehensive financial dataset, "Compustat data.csv". This file contains financial data for a multitude of companies. Next step will be to filter this dataset to extract only the information related to my assigned company.
+
+Following this, I proceed to calculate a variety of accounting ratios that will be instrumental for my analysis. The ratios I will calculate include:
+
+Net Income: The year-over-year percentage change in net income.
+
+Cost and Expense: Including research and development expense, operating Expenses, depreciation and amortization and so on.
+
+Liquidity Ratios: such as the current ratio and the quick ratio.
+
+Effciency Ratios: such as the inventory turnover ratio.
+
+Proft Margins: Including gross margin and net margin.
+
+Solvency Ratios: Focusing on the debt-to-equity ratio.
+
+Investment Returns: Including return on eauity (ROE) and retun on assets (ROA).
+
+## 3.1.2 Industry-Level Data
+
+To contextualize Amazon company's financial performance within its industry, I prepare and analyze industry-level data. This data will serve as a benchmark against which I can compare Amazon company's key financial ratios. In this section, I describe the process of importing the industry data from "Fama_French_12_Industry_Financial_Ratio.csv" and preparing it for comparison with Amazon company's data.Firstly,integrate the company with industry data:
+
+```{r}
+library(dplyr)
+library(readr)
+dt_company <- read_csv("E:/R/R-4.4.1/coursework文件/Company_Data.csv")
+# use AVERAGES for balance-sheet denominators
+dt_company <- dt_company[dt_company$gvkey == 64768, ]
+dt_company <- dt_company %>%
+  group_by(gvkey) %>%
+  mutate(
+    AT_avg = (at + lag(at))/2, # average total assets
+    EQ_avg = (seq + lag(seq))/2, # average common equity
+    Invt_avg =  (invt + lag(invt))/2,
+    ) %>%
+ungroup()
+head(dt_company, n = 3)
+
+dt_company_rate <- dt_company %>%
+  mutate(# PROFITABILITY
+    gross_margin = (sale- cogs)/sale,
+    net_margin = ni/sale,
+    roa = ni/AT_avg,
+    roe = ni/EQ_avg,
+    sga_sale = xsga/sale,
+    # EFFICIENCY
+    asset_turnover = sale/AT_avg,
+    # LIQUIDITY
+    current_ratio = act/lct,
+    quick_ratio = (act- invt)/lct,
+    # LEVERAGE & COVERAGE
+    net_debt_assets = (dltt + dlc- che)/at,
+    debt_to_equity = (dltt + dlc)/seq,
+    inventory_turnover = sale/Invt_avg,
+  )
+# Display the first few rows of the data to ensure accuracy
+head(dt_company_rate)
+
+
+library('tidyr')
+dt12<- read_csv("E:/R/R-4.4.1/coursework文件/Fama_French_12_Industry_Financial_Ratio.csv")
+dt12 <- dt12[dt12$FF12_code == 9, ]
+dt12_analysis <- dt12 %>%
+  mutate(Date_report = public_date) %>%
+  separate(Date_report, into = c("day", "month", "fyear"), sep = "/") %>%
+  mutate(fyear = as.numeric(fyear), month = as.numeric(month)) %>%
+  arrange(fyear, FF12_code) %>%
+  filter(month == max(month)) %>%
+  select(fyear, FF12_code, npm_Median, gpm_Median,
+         roa_Median, roe_Median, debt_at_Median,curr_ratio_Median,de_ratio_Median,quick_ratio_Median,inv_turn_Median) %>%
+  ungroup() %>%
+  filter(FF12_code == 9)
+
+
+dt_company_rate <- dt_company_rate %>%
+  inner_join(dt12_analysis, by = "fyear")
+glimpse(dt_company_rate)
+```
+
+# 3.2 Profitability Analysis
+
+## 3.2.1 Profit Margin
+
+### (1) Gross Profit Margin
+
+We use `ggplot2` to draw:
+
+```{r echo=TRUE}
+library(ggplot2)
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = gross_margin, color = "Amazon's GPM"), linewidth = 1) +
+  geom_text(
+    aes(y = gross_margin, label = round(gross_margin, 3), color = "Amazon's GPM"),
+    vjust = -0.5, size = 3
+  ) +
+  geom_line(aes(y = gpm_Median, color = "Industry's GPM"), linewidth = 1) +
+  geom_text(
+    aes(y = gpm_Median, label = round(gpm_Median, 3), color = "Industry's GPM"),
+    vjust = 1.5, size = 3
+  ) +
+  labs(
+    title = "Amazon's GPM vs  Industry's GPM",
+    x = "Date",
+    y = "GPM"
+  ) +
+  scale_color_manual(values = c("Amazon's GPM" = "blue", "Industry's GPM" = "red"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+```
+
+As can be seen from the chart, Amazon's gross profit margin remained above 30% from 2014 to 2018. Compared with the median of the same industry, Amazon's gross profit margin was at a relatively high level, being about 20% higher than the industry median over the past five years. This indicates that Amazon's diversified revenue sources have driven revenue growth, and at the same time, it has a good control over costs and strong bargaining power in the upstream and downstream.
+
+### (2) Net Profit Margin
+
+```{r echo=TRUE}
+dt_company$profit = dt_company$ni / dt_company$revt 
+dt_company$datadate <- as.Date(dt_company$datadate, format = "%d/%m/%Y")
+dt_company$year <- as.numeric(format(dt_company$datadate, "%Y"))
+
+# plot(dt_company$year, dt_company$profit,
+#      type = "o",            
+#      pch = 16,             
+#      col = "blue",         
+#      lwd = 2,              
+#      xlab = "year",
+#      ylab = "profit margin",
+#      main = "Trend of profit margin changes",
+#      ylim = range(dt_company$profit, na.rm = TRUE) * c(1.2, 1.2))
+
+# text(dt_company$year, dt_company$profit,
+#      labels = paste0(round(dt_company$profit * 100, 2), "%"),
+#      pos = 3,               
+#      cex = 0.8,
+#      col = "black")
+
+library(readr)
+
+
+dt12 <- read_csv("E:/R/R-4.4.1/coursework文件/Fama_French_12_Industry_Financial_Ratio.csv")
+dt12 <- dt12[dt12$FF12_code == 9, ]
+
+dt12$public_date <- as.Date(dt12$public_date, format = "%d/%m/%Y")
+dt12$year <- as.numeric(format(dt12$public_date, "%Y"))
+
+npm_result <- aggregate(npm_Median ~ year, data = dt12, FUN = mean, na.rm = TRUE)
+
+
+dt_company <- read_csv("E:/R/R-4.4.1/coursework文件/Company_Data.csv")
+dt_company <- dt_company[dt_company$gvkey == 64768, ]
+dt_company$profit <- dt_company$ni / dt_company$revt
+
+dt_company$datadate <- as.Date(dt_company$datadate, format = "%d/%m/%Y")
+dt_company$year <- as.numeric(format(dt_company$datadate, "%Y"))
+
+
+plot(npm_result$year, npm_result$npm_Median,
+     type = "o", pch = 16, col = "blue", lwd = 2,
+     xlab = "year", ylab = "profit margin",
+     ylim = range(c(npm_result$npm_Median, dt_company$profit), na.rm = TRUE) * 1.2,
+     main = "Comparison of net profit margin between company and industry")
+
+
+text(npm_result$year, npm_result$npm_Median,
+     labels = sprintf("%.2f%%", npm_result$npm_Median * 100),
+     pos = 3, offset = 1.5, cex = 0.8, col = "blue")
+
+
+lines(dt_company$year, dt_company$profit, type = "o", pch = 15, col = "red", lwd = 2)
+
+
+text(dt_company$year, dt_company$profit,
+     labels = sprintf("%.2f%%", dt_company$profit * 100),
+     pos = 1, offset = 1.5, cex = 0.8, col = "red")
+
+legend("bottomright",
+       legend = c("Industry", "Amazon"),
+       col = c("blue", "red"),
+       pch = c(16, 15),
+       lty = 1,
+       lwd = 2,
+       bty = "n",      
+       inset = 0.01)   
+
+
+```
+
+The company's net profit margin showed great volatility, especially during the period from 2000 to 2005, from a huge loss of -51.10% to a high profit of 8.50%, with a fluctuation range of more than 50 percentage points. Since 2018, Amazon's profitability has significantly exceeded the industry median level. In 2018, the company's net profit margin was 4.33%, while that of the industry was only 2.41%. In 2024, the gap further widened, with the company reaching a historical high of 9.29%, while the industry's figure was only 2.11%. The company's net profit margin reached a new high of 9.29% in 2024, not only far exceeding the industry average of 2.11%, but also significantly higher than the previous profit peak, demonstrating the company's continuous optimization in cost control and operational efficiency. This indicates that Amazon's unique business model and long-term investment strategy have been recognized by the market, and its profitability has continuously exceeded the industry median level.
+
+## 3.2 Solvency Analysis
+
+### (1) Current Ratio
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+# Plot roa and roa_Median over time
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = roa, color = "Amazon's ROA"), linewidth = 1) +
+  geom_text(
+    aes(y = roa, label = round(roa, 3), color = "Amazon's ROA"),
+    vjust = -0.5, size = 3
+  ) +
+  geom_line(aes(y = roa_Median, color = "Industry's ROA"), linewidth = 1) +
+  geom_text(
+    aes(y = roa_Median, label = round(roa_Median, 3), color = "Industry's ROA"),
+    vjust = 1.5, size = 3
+  ) +
+  labs(
+    title = "Amazon's ROA vs  Industry's ROA",
+    x = "Date",
+    y = "ROA"
+  ) +
+  scale_color_manual(values = c("Amazon's ROA" = "blue", "Industry's ROA" = "red"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+
+```
+
+In 2000, Amazon's quick ratio was 1.22, significantly higher than the industry average of 0.7, demonstrating strong short-term debt-paying ability. However, by 2024, this indicator dropped to 0.88, which was basically on par with the industry level of 0.85. Furthermore, the industry's quick ratio plummeted to 0.62 in 2020, while Amazon has remained relatively stable throughout. This indicates that Amazon has improved the efficiency of fund utilization by optimizing asset allocation while maintaining sufficient debt-paying capacity. Although the absolute value of its debt-paying ability has declined, its stability and predictability are significantly better than the overall level of the industry.
+
+### (2) Quick Ratio
+
+```{r echo=TRUE}
+dt_company<- read_csv("E:/R/R-4.4.1/coursework文件/Company_Data.csv")
+dt_company <- dt_company[dt_company$gvkey == 64768, ]
+dt_company$sudong_rate <- (dt_company$act - dt_company$invt)/dt_company$lct
+dt_company$datadate <- as.Date(dt_company$datadate, format = "%d/%m/%Y")
+dt_company$year <- format(dt_company$datadate, "%Y")
+
+dt_company$yoy <- c(NA, diff(dt_company$sudong_rate) / head(dt_company$sudong_rate, -1) * 100)
+
+
+par(mar = c(5, 4, 4, 4) + 0.1)  
+
+bar_x <- barplot(dt_company$sudong_rate,
+                 names.arg = dt_company$year,
+                 col = "skyblue",
+                 ylim = c(0, max(dt_company$sudong_rate, na.rm = TRUE) * 1.5),
+                 space = 0.3,  
+                 xlab = "year",
+                 ylab = "quick_ratio",
+                 main = "quick_ratio")
+
+text(x = bar_x,
+     y = dt_company$sudong_rate,
+     labels = round(dt_company$sudong_rate, 2),
+     pos = 3,     
+     cex = 0.8,
+     col = "skyblue")
+
+par(new = TRUE)
+plot(bar_x, dt_company$yoy,
+     type = "o",
+     col = "dark red",
+     axes = FALSE,
+     xlab = "",
+     ylab = "",
+     lwd = 2,
+     pch = 16)
+
+
+axis(side = 4, col.axis = "red")
+mtext("Year on year change rate (%)", side = 4, line = 3, col = "red")
+
+text(x = bar_x,
+     y = dt_company$yoy,
+     labels = ifelse(is.na(dt_company$yoy), "", paste0(round(dt_company$yoy, 2), "%")),
+     pos = 3,
+     cex = 0.8,
+     col = "red")
+
+legend("topright",
+       inset = c(0.2, 0),
+       legend = c("quick_ratio", "year on year change rate"),
+       fill = c("skyblue", NA),
+       border = c("skyblue", NA),
+       lty = c(NA, 1),
+       col = c("black", "red"),
+       pch = c(NA, 16),
+       bty = "n")
+
+
+```
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = quick_ratio_Median, color = "Industry's Quick Ratio"), linewidth = 1) +
+  geom_text(
+    aes(y = quick_ratio_Median, label = round(quick_ratio_Median, 3), color = "Industry's Quick Ratio"),
+    vjust = -0.5, size = 3
+  ) +
+  labs(
+    title = "Industry's Quick Ratio",
+    x = "Date",
+    y = "Quick Ratio"
+  ) +
+  scale_color_manual(values = c("Industry's Quick Ratio" = "blue"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+
+```
+
+Between 2000 and 2010, Amazon's quick ratio remained basically stable at a high level of 1.1 to 1.22, while the industry's median level fluctuated within the range of 0.7 to 0.85. Take 2004 as an example, Amazon's was 1.22, significantly higher than the industry's approximately 0.7, indicating that it had very abundant short-term liquidity and strong debt-paying ability. In 2024, Amazon's quick ratio dropped to 0.88, which is already very close to the industry average of 0.85. This reflects a shift in its capital allocation strategy - allocating more cash to large-scale investments, such as in industries like AI and logistics, resulting in a relative reduction in assets that can be quickly liquidated. Furthermore, the year-on-year growth rate of Amazon's quick ratio fluctuates far more intensely than the industry's stable changes, indicating that its liquidity management is more flexible and proactive in adjustment, and its financial strategy is more aggressive.
+
+## 3.3 Operating Capability Analysis
+
+```{r echo=TRUE}
+dt_company_rate$inventory_turnover[is.na(dt_company_rate$inventory_turnover)] <- 0
+inventory_turnover <- dt_company_rate$inventory_turnover
+
+inventory_scale <- max(dt_company$invt, na.rm = TRUE) /
+  max(inventory_turnover, na.rm = TRUE)
+
+inventory_plot_mat <- rbind(inventory = dt_company$invt,
+                            inventory_turnover_ratio = -inventory_turnover * inventory_scale)
+
+inventory_ylim <- max(abs(inventory_plot_mat), na.rm = TRUE) * 1.1
+
+bar_x_inventory <- barplot(inventory_plot_mat,
+                           beside = TRUE,
+                           col = c("cornflowerblue", "tomato"),
+                           ylim = c(-inventory_ylim, inventory_ylim),
+                           xlab = "",
+                           ylab = "",
+                           main = "inventory and inventory_turnover_ratio",
+                           axes = FALSE)
+
+axis(1, at = colMeans(bar_x_inventory), labels = dt_company$fyear, las = 2)
+axis(2,
+     at = pretty(c(0, max(dt_company$invt, na.rm = TRUE))),
+     las = 1,
+     col.axis = "cornflowerblue")
+turnover_ticks <- pretty(c(0, max(inventory_turnover, na.rm = TRUE)))
+axis(2,
+     at = -turnover_ticks * inventory_scale,
+     labels = -turnover_ticks,
+     las = 1,
+     col.axis = "tomato")
+mtext("year", side = 1, line = 4)
+mtext("inventory / inventory_turnover_ratio", side = 2, line = 3)
+abline(h = 0, col = "grey70", lty = "dashed")
+
+labels_matrix <- rbind(round(dt_company$invt, 2),
+                       round(inventory_turnover, 2))
+color_matrix <- rbind(rep("cornflowerblue", ncol(inventory_plot_mat)),
+                      rep("tomato", ncol(inventory_plot_mat)))
+text(x = bar_x_inventory,
+     y = inventory_plot_mat,
+     labels = labels_matrix,
+     pos = ifelse(inventory_plot_mat >= 0, 3, 1),
+     cex = 0.7,
+     col = color_matrix)
+
+legend("topleft",
+       legend = c("inventory", sprintf("inventory_turnover_ratio", inventory_scale)),
+       fill = c("cornflowerblue", "tomato"),
+       bty = "n")
+
+```
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = inv_turn_Median, color = "Industry's Inventory Turnover"), linewidth = 1) +
+  geom_text(
+    aes(y = inv_turn_Median, label = round(inv_turn_Median, 3), color = "Industry's Inventory Turnover"),
+    vjust = -0.5, size = 3
+  ) +
+  labs(
+    title = "Industry's Inventory Turnover",
+    x = "Date",
+    y = "Inventory Turnover"
+  ) +
+  scale_color_manual(values = c("Industry's Inventory Turnover" = "blue"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+```
+
+As can be seen from the chart, Amazon's inventory turnover rate has remained above 10 from 2000 to 2024, which is higher than the industry average. The high inventory turnover rate is closely related to the huge investment both of them have made in logistics and warehousing. Amazon's own large-scale warehousing and logistics system enables Amazon to have highly efficient logistics distribution, which can expand its market share and thus ensure the rapid turnover of goods. This shows that the development of logistics plays an important role in the Inventory turnover of electronic companies, which is a very effective acceleration effect.
+
+## 3.4 Financing Capacity Analysis
+
+### 3.4.1 ROA
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = roa, color = "Amazon's ROA"), linewidth = 1) +
+  geom_text(
+    aes(y = roa, label = round(roa, 3), color = "Amazon's ROA"),
+    vjust = -0.5, size = 3
+  ) +
+  geom_line(aes(y = roa_Median, color = "Industry's ROA"), linewidth = 1) +
+  geom_text(
+    aes(y = roa_Median, label = round(roa_Median, 3), color = "Industry's ROA"),
+    vjust = 1.5, size = 3
+  ) +
+  labs(
+    title = "Amazon's ROA vs  Industry's ROA",
+    x = "Date",
+    y = "ROA"
+  ) +
+  scale_color_manual(values = c("Amazon's ROA" = "blue", "Industry's ROA" = "red"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+```
+
+In 2004, Amazon's ROA peaked at approximately 22%, significantly higher than the industry's 13%, demonstrating strong profitability and debt-paying ability. However, in most years, its debt-paying ability has been significantly weaker than that of the industry due to losses caused by huge investments. In recent years, the ROA of both sides has fluctuated around 10%, but Amazon's has been more volatile, indicating that although its overall debt-paying ability is stable, it is still affected by its aggressive investment strategy and its stability is not as good as the industry's average level.
+
+### 3.4.2 ROE
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = roe, color = "Amazon's ROE"), linewidth = 1) +
+  geom_text(
+    aes(y = roe, label = round(roe, 3), color = "Amazon's ROE"),
+    vjust = -0.5, size = 3
+  ) +
+  geom_line(aes(y = roe_Median, color = "Industry's ROE"), linewidth = 1) +
+  geom_text(
+    aes(y = roe_Median, label = round(roe_Median, 3), color = "Industry's ROE"),
+    vjust = 1.5, size = 3
+  ) +
+  labs(
+    title = "Amazon's ROE vs  Industry's ROE",
+    x = "Date",
+    y = "ROE"
+  ) +
+  scale_color_manual(values = c("Amazon's ROE" = "blue", "Industry's ROE" = "red"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+```
+
+In 2009-2010, Amazon's ROE reached 38.2%, while the industry median was only 1.1%, indicating its strong ability to cover debt through extremely high profits. However, since then, its ROE has dropped significantly, reaching a level close to the industry average in 2019, indicating that its debt-paying ability has returned from an exceptionally strong state to the industry's normal level. Its volatility is significantly greater than that of the industry, reflecting that its profitability and debt-paying ability are greatly influenced by its aggressive investment strategy.
+
+### 3.4.3 Debt-to-Equity Ratio
+
+```{r echo=TRUE}
+dt_company_rate <- dt_company_rate %>%
+  mutate(datadate = as.Date(datadate, format = "%d/%m/%Y"))
+
+
+ggplot(dt_company_rate, aes(x = datadate)) +
+  geom_line(aes(y = debt_to_equity, color = "Amazon's Debt To Equity"), linewidth = 1) +
+  geom_text(
+    aes(y = debt_to_equity, label = round(debt_to_equity, 3), color = "Amazon's Debt To Equity"),
+    vjust = -0.5, size = 3
+  ) +
+  geom_line(aes(y = de_ratio_Median, color = "Industry's Debt To Equity"), linewidth = 1) +
+  geom_text(
+    aes(y = de_ratio_Median, label = round(de_ratio_Median, 3), color = "Industry's Debt To Equity"),
+    vjust = 1.5, size = 3
+  ) +
+  labs(
+    title = "Amazon's Debt To Equity vs  Industry's Debt To Equity",
+    x = "Date",
+    y = "Debt To Equity"
+  ) +
+  scale_color_manual(values = c("Amazon's Debt To Equity" = "blue", "Industry's Debt To Equity" = "red"),
+                     name = "Legend") +
+  theme_minimal(base_size = 14)
+```
+
+According to the chart, Amazon's debt-to-equity ratio fluctuates sharply, reflecting changes in its debt-paying ability risk structure. In 2005, Amazon's debt-to-equity ratio was -8.41, far lower than the industry average. Due to huge losses, its shareholders' equity was negative, and its debt-paying ability was extremely weak. In 2006, it rose to 6.195, significantly higher than the industry average. It relied on high-leverage financing and had a high financial risk. In recent years, both have been around 1.5, indicating that Amazon's capital structure has become the industry norm, and the financial risks related to its debt-paying ability have significantly decreased and stabilized.
+
+# 4.Conclusions
+
+From the financial analysis of Amazon in this article, it can be known that Amazon's overall situation is good[@wagner2018]. Especially in terms of profitability, it has maintained a high growth rate in revenue and net profit. All indicators of its debt-paying ability and operational capacity are relatively stable. It has sufficient cash flow, which ensures the quality of its profits and its ability to raise funds and make payments. This indicates that Amazon's current profit model can adapt to the development of the current market, has a significant advantage in the fierce market competition, and has broad prospects and trends for development.
+
+# 5.References

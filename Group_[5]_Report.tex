@@ -1,0 +1,915 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{space}{xeCJK}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+  \setmainfont[]{Times New Roman}
+  \ifXeTeX
+    \usepackage{xeCJK}
+    \setCJKmainfont[]{SimSun}
+  \fi
+  \ifLuaTeX
+    \usepackage[]{luatexja-fontspec}
+    \setmainjfont[]{SimSun}
+  \fi
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.77,0.63,0.00}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newlength{\cslentryspacingunit} % times entry-spacing
+\setlength{\cslentryspacingunit}{\parskip}
+\newenvironment{CSLReferences}[2] % #1 hanging-ident, #2 entry spacing
+ {% don't indent paragraphs
+  \setlength{\parindent}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+  \let\oldpar\par
+  \def\par{\hangindent=\cslhangindent\oldpar}
+  \fi
+  % set entry spacing
+  \setlength{\parskip}{#2\cslentryspacingunit}
+ }%
+ {}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{#1\hfill\break}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{#1}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{#1}\break}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Analysis of National Economic Consumption in Chongqing since Its Direct Administration Based on Multiple Linear Regression},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Analysis of National Economic Consumption in Chongqing since Its
+Direct Administration Based on Multiple Linear Regression}
+\author{Mingyao Qu (20716195) YanMa (20718302) Shilin Qiu (20718113)}
+\date{2025-11-22}
+
+\begin{document}
+\maketitle
+
+\begin{verbatim}
+## Total Word Count:  2989
+\end{verbatim}
+
+\hypertarget{section-aintroduction}{%
+\section{Section A:Introduction}\label{section-aintroduction}}
+
+\hypertarget{significance-of-topic-selection}{%
+\subsection{Significance of Topic
+Selection}\label{significance-of-topic-selection}}
+
+In 1997, Chongqing was established as a municipality directly under the
+central government for the third time. Until the 20th CPC National
+Congress, Chongqing has always played an important role in promoting the
+construction of the ``Chengdu Chongqing dual city economic circle''
+(Zheng and He 2022). At present, Chongqing's economy is showing a steady
+upward trend. The overall development trend is stable and good, the
+economic development is fruitful, the economic aggregate is steadily
+increasing, the overall economy has achieved high-quality development,
+and the market vitality is gradually bursting out. Up to now,
+Chongqing's economy is rising steadily. The strong support of the state
+for Chongqing has been effective.
+
+From the perspective of manufacturing, Chongqing has established a
+stable advantage. The development of auto parts, industrialization and
+electronic information has injected strong impetus into the city and
+created a good living environment for the development of various
+enterprises. From the perspective of service industry, Chongqing is also
+on the rise. As a trade center in Southwest China, various service
+industries such as finance, logistics and tourism are booming. Chongqing
+has positioned itself as a national central city, attracting a large
+number of commercial and financial institutions, attracting a large
+number of tourists, cultivating a good reputation and improving the
+economic capacity of the city.
+
+In addition, Chongqing has made great progress in urban construction. In
+August 2022, the Chongqing Municipal People's government released the
+Chongqing metropolitan area development plan (Han and Wang 2001) which
+covers 21 districts including Yuzhong District, Yubei district and
+Dadukou District of Chongqing and Guang'an City of Sichuan Province. The
+plan proposes that by 2025, the infrastructure capacity will be
+significantly improved, and the collaborative innovation ability will
+make major breakthroughs. By 2035, the resource integration ability,
+economic level and comprehensive competitiveness will be significantly
+improved, and the construction and development of Chongqing metropolitan
+area will reach a new level, and the quality of life of the people will
+be significantly improved.
+
+It should be noted that although Chongqing has made great achievements
+in its economic development, there are still many areas that need to be
+improved. The development of economy and industry in the country will
+inevitably lead to environmental pollution. Reducing environmental
+pollution while developing has always been one of the difficulties we
+face, and we must pay enough attention to it. In addition, the
+development of economy is inseparable from the cultivation of talents.
+We must increase the support of scientific and technological innovation
+for talents, so as to achieve the development and environmental
+protection go hand in hand and achieve sustainable development.
+
+Based on the current situation and development potential of Chongqing,
+this paper will study the consumption analysis of the national economy
+since Chongqing was directly under the central government, understand
+and predict the consumption situation of Chongqing.
+
+\hypertarget{purpose-of-topic-selection}{%
+\subsection{Purpose of Topic
+Selection}\label{purpose-of-topic-selection}}
+
+In the national ranking of tertiary industry cities (Siegel and Waxman
+2001), Beijing, Shanghai, Guangzhou and Shenzhen ranked the top four
+respectively, and Chongqing ranked the fifth. As the first city in
+Western China, Chongqing's total consumption is obvious to all. In 2011,
+the total amount of the tertiary industry in Chongqing was only 362.38
+billion yuan. After only ten years, it reached an amazing 1478.71
+billion yuan in 2021, nearly quadrupling. It is understood that the
+rapid development of Chongqing's service industry during this period has
+led to a surge in the tertiary industry, and Chongqing is firmly ranked
+as the ``third city'' of consumption in the country.
+
+In view of the rapid growth of Chongqing's consumer market, this paper
+is committed to exploring the consumption situation of Chongqing's
+residents, understanding the consumption structure of residents,
+analyzing the consumption situation of the national economy since
+Chongqing was directly under the central government, and revealing the
+change trend of the future consumer market, which is of great
+significance to improve the consumption level of residents and optimize
+the consumption structure of residents.
+
+\hypertarget{report-description}{%
+\subsection{Report Description}\label{report-description}}
+
+This paper uses multiple linear regression method to establish multiple
+linear regression analysis by using the four indicators of the added
+value of the tertiary industry, the consumer price index, the investment
+in real estate development, and the average wage of on-the-job employees
+of Urban Non private units as independent variables and the GDP as
+dependent variables. The study found that developing the tertiary
+industry and increasing the investment in real estate development can
+effectively improve the level of GDP.
+
+\hypertarget{section-bdata-description}{%
+\section{Section B:Data Description}\label{section-bdata-description}}
+
+The data in this paper is selected from the website of Chongqing
+Municipal Bureau of statistics, recording the consumption of residents
+in Chongqing from 1997 to 2022. Among the variables in this paper, the
+gross domestic product (100 million yuan) is defined as y, the added
+value of the tertiary industry (100 million yuan), the consumer price
+index (last year=100), the investment in real estate development (100
+million yuan), and the average wages of Urban Non private employees (100
+million yuan) are self variables x1, x2, x3, x4, respectively. When
+collecting data, it was found that there were many missing and abnormal
+values in the data before 1997, so they were omitted directly. The
+missing value in 1997 is filled in by means of the mean value of the
+adjacent term (k=3). After cleaning, output the first 6 lines of item
+data through \texttt{head()}, as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(}\StringTok{"readxl"}\NormalTok{)}
+\NormalTok{data1 }\OtherTok{\textless{}{-}} \FunctionTok{read\_excel}\NormalTok{(}\StringTok{"E:/R/R{-}4.4.1/teamwork\_data.xls"}\NormalTok{)}
+\FunctionTok{head}\NormalTok{(data1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 6
+##    year     y    x1    x2    x3    x4
+##   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
+## 1  1997 1525.  559.  97.5  67.5  5933
+## 2  1998 1622.  636.  96.4  97.3  6433
+## 3  1999 1688.  692.  99.3 113.   7182
+## 4  2000 1822.  767   96.7 140.   8020
+## 5  2001 2015.  865. 102.  197.   9523
+## 6  2002 2280.  986.  99.6 246.  10960
+\end{verbatim}
+
+Get basic information of data through \texttt{summary()}：
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(}\StringTok{\textquotesingle{}psych\textquotesingle{}}\NormalTok{)}
+\FunctionTok{summary}\NormalTok{(data1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##       year            y               x1                x2       
+##  Min.   :1997   Min.   : 1525   Min.   :  559.3   Min.   : 96.4  
+##  1st Qu.:2003   1st Qu.: 2727   1st Qu.: 1150.6   1st Qu.:100.4  
+##  Median :2010   Median : 7358   Median : 3422.6   Median :101.8  
+##  Mean   :2010   Mean   :10781   Mean   : 5368.7   Mean   :101.4  
+##  3rd Qu.:2016   3rd Qu.:17527   3rd Qu.: 8706.7   3rd Qu.:102.7  
+##  Max.   :2022   Max.   :29129   Max.   :15516.1   Max.   :105.6  
+##        x3               x4        
+##  Min.   :  67.5   Min.   :  5933  
+##  1st Qu.: 344.2   1st Qu.: 12908  
+##  Median :1429.6   Median : 33146  
+##  Mean   :1948.6   Mean   : 42744  
+##  3rd Qu.:3702.0   3rd Qu.: 66062  
+##  Max.   :4439.3   Max.   :111424
+\end{verbatim}
+
+According to the \texttt{summary\ ()}results, Chongqing's economic
+indicators from 1997 to 2022 showed an obvious growth trend: GDP, added
+value of the tertiary industry, real estate investment and average wages
+increased year by year. On the whole, the growth range and trend of each
+indicator were obvious, which provided a reliable data basis for
+subsequent regression analysis and prediction. Next, use \texttt{plot()}
+to draw a line chart for GDP：
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{plot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{year, data1}\SpecialCharTok{$}\NormalTok{y,}
+\AttributeTok{type =} \StringTok{"o"}\NormalTok{,}
+\AttributeTok{main =} \StringTok{"GDP"}\NormalTok{,}
+\AttributeTok{xlab =} \StringTok{"year"}\NormalTok{,}
+\AttributeTok{ylab =} \StringTok{"GDP"}\NormalTok{,}
+\AttributeTok{col =} \StringTok{"blue"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Group_{[}5{]}_Report_files/figure-latex/GDP-plot-1.pdf}
+
+It can be seen that the GDP increases year by year, which shows that the
+GDP of Chongqing is growing steadily. The growth curve is similar to a
+straight line after 2005, so multivariate linear regression analysis can
+be used. Draw a boxplot for each variable:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{,}\DecValTok{3}\NormalTok{))  }
+
+\FunctionTok{boxplot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{y,}
+        \AttributeTok{main =} \StringTok{"GDP (y) Boxplot"}\NormalTok{,}
+        \AttributeTok{col =} \StringTok{"lightblue"}\NormalTok{,}
+        \AttributeTok{ylab =} \StringTok{"y"}\NormalTok{)}
+
+\FunctionTok{boxplot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{x1,}
+        \AttributeTok{main =} \StringTok{"Tertiary Industry Added Value (x1) Boxplot"}\NormalTok{,}
+        \AttributeTok{col =} \StringTok{"lightgreen"}\NormalTok{,}
+        \AttributeTok{ylab =} \StringTok{"x1"}\NormalTok{)}
+
+\FunctionTok{boxplot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{x2,}
+        \AttributeTok{main =} \StringTok{"CPI (x2) Boxplot"}\NormalTok{,}
+        \AttributeTok{col =} \StringTok{"plum"}\NormalTok{,}
+        \AttributeTok{ylab =} \StringTok{"x2"}\NormalTok{)}
+
+\FunctionTok{boxplot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{x3,}
+        \AttributeTok{main =} \StringTok{"Real Estate Investment (x3) Boxplot"}\NormalTok{,}
+        \AttributeTok{col =} \StringTok{"lightpink"}\NormalTok{,}
+        \AttributeTok{ylab =} \StringTok{"x3"}\NormalTok{)}
+
+\FunctionTok{boxplot}\NormalTok{(data1}\SpecialCharTok{$}\NormalTok{x4,}
+        \AttributeTok{main =} \StringTok{"Average Wage (x4) Boxplot"}\NormalTok{,}
+        \AttributeTok{col =} \StringTok{"lightgray"}\NormalTok{,}
+        \AttributeTok{ylab =} \StringTok{"x4"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\includegraphics{Group_{[}5{]}_Report_files/figure-latex/unnamed-chunk-4-1.pdf}
+
+According to the analysis results of the box diagram(Williamson, Parker,
+and Kendrick 1989),GDP,The average of the added value of the tertiary
+industry, the investment in real estate development, and the average
+wages of the on-the-job employees of non private units in cities and
+towns are greater than the median, showing an obvious right deviation
+distribution. The box is longer, and the interquartile distance is
+larger, indicating that these economic indicators show a continuous
+growth trend during the study period, and the data fluctuate greatly. At
+the same time, the distance between the maximum value of these variables
+and the upper quartile is significant, which shows that there are high
+value points much higher than the overall level in the later stage,
+which belongs to the typical right long tail structure, but there is no
+obvious abnormal outlier. In contrast, the box chart of the consumer
+price index is more stable, indicating that the fluctuation of this
+variable between different years is limited, the overall stability
+remains stable, and there is no obvious abnormal value. In general, most
+economic variables showed a trend of growth and increased volatility,
+while CPI remained basically stable, which helped to provide a reference
+for the distribution structure of variables for subsequent multiple
+linear regression.
+
+\hypertarget{section-cresearch-design}{%
+\section{Section C:Research Design}\label{section-cresearch-design}}
+
+\hypertarget{multiple-linear-regression}{%
+\subsection{Multiple Linear
+Regression：}\label{multiple-linear-regression}}
+
+This paper mainly uses the method of multiple linear regression(Tranmer
+and Elliot 2008)to analyze. Multiple linear regression is a basic
+modeling method in statistics, which is used to analyze the linear
+relationship between a dependent variable and multiple independent
+variables. This method can predict the possible value of dependent
+variable under the given value of independent variable. Its basic form
+is:
+
+\[
+Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_p X_p + \varepsilon
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(Y\) is the dependent variable, representing the outcome we want to
+  predict or explain.\\
+\item
+  \(X_1, X_2, …, X_p\) are independent variables, representing factors
+  that may influence \(Y\).\\
+\item
+  \(\beta_0\) is the intercept, representing the expected value of \(Y\)
+  when all independent variables are zero.\\
+\item
+  \(\beta_1, \beta_2, …, \beta_p\) are regression coefficients,
+  indicating the marginal effect of each independent variable on
+  \(Y\).\\
+\item
+  \(\varepsilon\) is the error term, reflecting the random variation not
+  explained by the model.
+\end{itemize}
+
+Multiple linear regression quantifies the magnitude and direction of the
+effects of independent variables on the dependent variable, and can
+predict the possible values of \(Y\) given specific values of the
+independent variables. It also allows hypothesis testing, where p-values
+indicate whether certain independent variables have a significant effect
+on the dependent variable.
+
+\textbf{Assumptions:}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Linearity:} The relationship between the dependent variable
+  and the independent variables is approximately linear.\\
+\item
+  \textbf{Independence:} Observations are independent of each other.\\
+\item
+  \textbf{Homoscedasticity:} The variance of the error terms is
+  constant.\\
+\item
+  \textbf{Normality:} The error terms are approximately normally
+  distributed.\\
+\item
+  \textbf{Low multicollinearity:} Independent variables should not be
+  highly correlated.
+\end{enumerate}
+
+\hypertarget{analysis-of-variance}{%
+\subsection{Analysis of Variance：}\label{analysis-of-variance}}
+
+In regression analysis, analysis of variance (Larson 2008) is used to
+measure the contribution of each part of the variation in the model to
+determine whether the independent variable has significant explanatory
+ability for the dependent variable. The basic idea is to decompose the
+total variation of dependent variables into different sources:
+
+\[
+\text{Total Sum of Squares} (SST) = \text{Regression Sum of Squares} (SSR) + \text{Error Sum of Squares} (SSE)
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Total Sum of Squares (SST)}: The overall variability of the
+  dependent variable.\\
+\item
+  \textbf{Regression Sum of Squares (SSR)}: The portion of variability
+  explained by the regression model.\\
+\item
+  \textbf{Error Sum of Squares (SSE)}: The portion of variability not
+  explained by the regression model (errors).
+\end{itemize}
+
+By calculating the F statistic:
+
+\[
+F = \frac{MSR}{MSE} = \frac{SSR / p}{SSE / (n-p-1)}
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(MSR\): Mean square for regression\\
+\item
+  \(MSE\): Mean square for error\\
+\item
+  \(p\): Number of independent variables\\
+\item
+  \(n\): Sample size
+\end{itemize}
+
+If \(F\) is significantly greater than 1, it indicates that the
+independent variables collectively have a significant effect on the
+dependent variable. Analysis of variance (ANOVA) not only tests the
+overall significance of the model, but also helps assess the importance
+of each independent variable by decomposing the variance.
+
+\hypertarget{stepwise-regression}{%
+\subsection{Stepwise Regression}\label{stepwise-regression}}
+
+Stepwise regression (Henderson and Denison 1989) is a variable selection
+method used to identify the independent variables that significantly
+influence the dependent variable, aiming to construct a simplified and
+robust regression model. The commonly used strategies include:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Forward Selection}: Starts with no variables in the model,
+  adding the most significant variable at each step. Stops when adding
+  new variables is no longer significant or does not improve the
+  model.\\
+\item
+  \textbf{Backward Elimination}: Starts with all independent variables,
+  removing the least significant variable at each step. Stops when all
+  remaining variables are significant.\\
+\item
+  \textbf{Stepwise Selection}: Combines forward selection and backward
+  elimination, allowing variables to be added or removed to find the
+  optimal model.
+\end{itemize}
+
+\hypertarget{summary}{%
+\subsection{Summary}\label{summary}}
+
+Multiple linear regression combined with ANOVA and VIF checks can
+effectively quantify the influence of independent variables on the
+dependent variable, while stepwise regression provides a strategy for
+variable selection, making the model both concise and robust.
+
+\hypertarget{section-d-results-and-analysis}{%
+\section{Section D: Results And
+Analysis}\label{section-d-results-and-analysis}}
+
+In order to explore the relationship between GDP growth and the above
+variables, we establish a multiple linear regression model for the above
+variables.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{lm1 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(y}\SpecialCharTok{\textasciitilde{}}\NormalTok{x1}\SpecialCharTok{+}\NormalTok{x2}\SpecialCharTok{+}\NormalTok{x3}\SpecialCharTok{+}\NormalTok{x4,}\AttributeTok{data=}\NormalTok{data1) }
+\FunctionTok{summary}\NormalTok{(lm1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = y ~ x1 + x2 + x3 + x4, data = data1)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -498.01 -105.58  -33.24  188.40  471.20 
+## 
+## Coefficients:
+##               Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  985.37605 2564.77547   0.384 0.704696    
+## x1             1.07432    0.15519   6.922 7.71e-07 ***
+## x2            -7.98711   26.15172  -0.305 0.763057    
+## x3             0.42532    0.08987   4.733 0.000113 ***
+## x4             0.09379    0.02404   3.901 0.000822 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 250.8 on 21 degrees of freedom
+## Multiple R-squared:  0.9994, Adjusted R-squared:  0.9993 
+## F-statistic:  8343 on 4 and 21 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+From the p value of each coefficient, we can see that the p value of x2
+is 0.763057, which is not significant. Intuitively, we think that x2
+should be eliminated. The variance analysis table of the above model is
+obtained through \texttt{Anova()}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{suppressPackageStartupMessages}\NormalTok{(}\FunctionTok{library}\NormalTok{(car))}
+\FunctionTok{Anova}\NormalTok{(lm1,}\AttributeTok{type=}\StringTok{"III"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Anova Table (Type III tests)
+## 
+## Response: y
+##              Sum Sq Df F value    Pr(>F)    
+## (Intercept)    9282  1  0.1476 0.7046960    
+## x1          3013567  1 47.9209 7.713e-07 ***
+## x2             5866  1  0.0933 0.7630572    
+## x3          1408462  1 22.3970 0.0001130 ***
+## x4           957167  1 15.2206 0.0008223 ***
+## Residuals   1320613 21                      
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+Similarly, the variables x1,x3,x4 are significant, while x2 is not. In
+addition, we also need to judge whether the independent variables have
+multicollinearity. The multicollinearity relationship between
+independent variables may lead to the regression results going astray.
+The analysis of variance table and variance expansion factor (VIF)
+method can be used to judge the multicollinearity. It is generally
+believed that the critical value of VIF is 10, and if it is greater than
+the critical value, there is multicollinearity. Then calculate their
+variance expansion factor through \texttt{vif()}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(}\StringTok{\textquotesingle{}car\textquotesingle{}}\NormalTok{)}
+\FunctionTok{vif}\NormalTok{(lm1)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##         x1         x2         x3         x4 
+## 234.138184   1.541310   9.071568 265.668316
+\end{verbatim}
+
+From the calculation results, we can see that the variance expansion
+factor of X1 and X4 exceeds 260, and there may be multicollinearity. So
+far, it is not clear which variable should be eliminated. Stepwise
+regression analysis is used:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{lm1\_step }\OtherTok{\textless{}{-}} \FunctionTok{step}\NormalTok{(lm1,}\AttributeTok{direction=}\StringTok{"both"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Start:  AIC=291.72
+## y ~ x1 + x2 + x3 + x4
+## 
+##        Df Sum of Sq     RSS    AIC
+## - x2    1      5866 1326478 289.84
+## <none>              1320613 291.72
+## - x4    1    957167 2277779 303.90
+## - x3    1   1408462 2729075 308.60
+## - x1    1   3013567 4334180 320.62
+## 
+## Step:  AIC=289.84
+## y ~ x1 + x3 + x4
+## 
+##        Df Sum of Sq     RSS    AIC
+## <none>              1326478 289.84
+## + x2    1      5866 1320613 291.72
+## - x4    1   1212351 2538829 304.72
+## - x3    1   1411088 2737566 306.68
+## - x1    1   4415607 5742085 325.94
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(lm1\_step)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = y ~ x1 + x3 + x4, data = data1)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -492.16 -112.93  -16.34  196.23  472.30 
+## 
+## Coefficients:
+##              Estimate Std. Error t value Pr(>|t|)    
+## (Intercept) 203.15119  132.72977   1.531 0.140131    
+## x1            1.09962    0.12849   8.558 1.89e-08 ***
+## x3            0.42568    0.08799   4.838 7.81e-05 ***
+## x4            0.08995    0.02006   4.484 0.000185 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 245.5 on 22 degrees of freedom
+## Multiple R-squared:  0.9994, Adjusted R-squared:  0.9993 
+## F-statistic: 1.16e+04 on 3 and 22 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+The stepwise regression method combines the forward method and the
+backward method, and finally determines the variables corresponding to
+the minimum AIC value by calculating the initial AIC value of the model
+and the AIC value after removing the variables. The optimal subset
+selected by this method is x1, x3, x4, and the three coefficients are
+significant. We found that the stepwise regression method excludes the
+variable x2, and the remaining three variables are significant. At this
+time, we will calculate their VIF value:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(}\StringTok{\textquotesingle{}car\textquotesingle{}}\NormalTok{)}
+\FunctionTok{vif}\NormalTok{(lm1\_step)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##        x1        x3        x4 
+## 167.41073   9.07001 192.91524
+\end{verbatim}
+
+It is found that X1 and X4 still have multicollinearity. So we do
+principal component analysis on variables. Principal component analysis
+(Abdi and Williams 2010) is a commonly used data dimensionality
+reduction method, which converts multiple original variables that may be
+highly correlated into a few new variables that are independent of each
+other and can retain the original data information to the greatest
+extent. These principal components are arranged in order according to
+the explained variance. The first principal component contains the most
+variation information in the data, the second principal component takes
+the second place, and so on. The core idea of principal component
+analysis is to extract the most important change direction in the data
+through linear combination, so as to reduce the dimension, eliminate the
+multicollinearity and improve the efficiency of the model, while
+maintaining the main characteristics of the data structure as much as
+possible while reducing the dimension. The results of principal
+component analysis are as follows:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{datas }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}\FunctionTok{scale}\NormalTok{(data1))}
+\NormalTok{pr1 }\OtherTok{\textless{}{-}} \FunctionTok{princomp}\NormalTok{(}\SpecialCharTok{\textasciitilde{}}\NormalTok{x1}\SpecialCharTok{+}\NormalTok{x3}\SpecialCharTok{+}\NormalTok{x4,}\AttributeTok{data=}\NormalTok{datas,}\AttributeTok{cor=}\NormalTok{T)}
+\FunctionTok{summary}\NormalTok{(pr1,}\AttributeTok{loadings=}\ConstantTok{TRUE}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Importance of components:
+##                           Comp.1     Comp.2       Comp.3
+## Standard deviation     1.7062801 0.29293409 0.0528960691
+## Proportion of Variance 0.9704639 0.02860346 0.0009326647
+## Cumulative Proportion  0.9704639 0.99906734 1.0000000000
+## 
+## Loadings:
+##    Comp.1 Comp.2 Comp.3
+## x1  0.581  0.449  0.679
+## x3  0.569 -0.821       
+## x4  0.582  0.354 -0.732
+\end{verbatim}
+
+It is found from the cumulative proportion that the first two variables
+account for 99.9\%, and the first variable accounts for 97.0\%.
+Therefore, it is sufficient to take the first two principal components.
+Eliminate the variable X4 and calculate the variance expansion factor
+(O'brien 2007):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{lm2 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(y}\SpecialCharTok{\textasciitilde{}}\NormalTok{x1}\SpecialCharTok{+}\NormalTok{x3,}\AttributeTok{data=}\NormalTok{data1)}
+\FunctionTok{summary}\NormalTok{(lm2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = y ~ x1 + x3, data = data1)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -783.52 -197.95   58.98  141.05  720.40 
+## 
+## Coefficients:
+##              Estimate Std. Error t value Pr(>|t|)    
+## (Intercept) 695.50058  100.90343   6.893  5.0e-07 ***
+## x1            1.66290    0.03659  45.445  < 2e-16 ***
+## x3            0.59420    0.10765   5.520  1.3e-05 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 332.2 on 23 degrees of freedom
+## Multiple R-squared:  0.9988, Adjusted R-squared:  0.9987 
+## F-statistic:  9501 on 2 and 23 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{vif}\NormalTok{(lm2)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##       x1       x3 
+## 7.415598 7.415598
+\end{verbatim}
+
+In the final results, x1 and x3 are significant variables, and the VIF
+values are less than 10, and the adjusted \(R^2\)is 0.9987, indicating
+that the linear correlation between these two variables and Y is very
+high, which can be used for regression analysis. The specific linear
+regression prediction equation is:
+
+\[
+Y = 695.50058   + 1.66290x_1 + 0.59420 x_3 
+\]
+
+\hypertarget{section-e-conclusion}{%
+\section{Section E: Conclusion}\label{section-e-conclusion}}
+
+The study found that the added value of the tertiary industry and the
+investment in real estate development have a significant positive
+correlation with GDP, so increasing the investment in these two items is
+crucial to the development of Chongqing's GDP (Liu et al. 2016). Based
+on the actual situation of Chongqing, the weakness of Chongqing lies in
+the coexistence of large areas of cities, mountainous areas and
+reservoir areas, and the local ``flower shaped'' poverty alleviation
+work still faces many challenges. At the time of GDP growth, Chongqing
+can carry out economic work from many aspects:
+
+\begin{itemize}
+\item
+  People's well-being is the ultimate goal of high-quality development,
+  so we should increase investment in poverty alleviation projects, pay
+  attention to people's livelihood and develop people's livelihood.
+  People's livelihood is the foundation of people's happiness, and
+  striving to do well in livelihood construction projects is the top
+  priority of people's happiness and well-being. The construction of
+  people's livelihood is not only the material abundance, but also the
+  improvement of people's happiness. We should improve elderly care
+  services, strengthen education, and build a more complete medical
+  system to solve the worries of the people from three major aspects, so
+  that people can feel more at ease. It is a long-term plan to grasp
+  people's livelihood and realize economic growth, which is also a plan
+  to benefit the people.
+\item
+  Stabilize the leading position of industry, strengthen the research
+  and development of innovative products, attract the investment of
+  investors, strengthen the talent introduction strategy, attract many
+  enterprises to set up headquarters in Chongqing, and drive economic
+  growth in investment. A large number of companies and investments mean
+  an increase in labor demand. Under such a severe national employment
+  situation, the increase in employment can effectively alleviate the
+  proportion of unemployed people.
+\item
+  Protect the ecological environment and vigorously develop tourism.
+  Green waters and green mountains are golden mountains and silver
+  mountains. The ``mountain city'' should give full play to its unique
+  characteristics, adjust measures to local conditions, and combine
+  local water, soil and climate to do a good job in ``local
+  specialties'', such as vegetable greenhouse technology, artificial
+  forest sea, etc. And develop eco-tourism on this basis. For example,
+  build a viewing cable car between the rolling mountains and the city,
+  so that tourists can experience the shocking visual effect in the
+  skyscrapers and mountainous roads.
+\end{itemize}
+
+\hypertarget{section-f-references}{%
+\section*{Section F: References}\label{section-f-references}}
+\addcontentsline{toc}{section}{Section F: References}
+
+\hypertarget{refs}{}
+\begin{CSLReferences}{1}{0}
+\leavevmode\vadjust pre{\hypertarget{ref-abdi2010}{}}%
+Abdi, Hervé, and Lynne J Williams. 2010. {``Principal Component
+Analysis.''} \emph{Wiley Interdisciplinary Reviews: Computational
+Statistics} 2 (4): 433459.
+
+\leavevmode\vadjust pre{\hypertarget{ref-han2001a}{}}%
+Han, Sun Sheng, and Yong Wang. 2001. {``Chongqing.''} \emph{Cities} 18
+(2): 115125.
+
+\leavevmode\vadjust pre{\hypertarget{ref-henderson1989}{}}%
+Henderson, Douglas A, and Daniel R Denison. 1989. {``Stepwise Regression
+in Social and Psychological Research.''} \emph{Psychological Reports} 64
+(1): 251257.
+
+\leavevmode\vadjust pre{\hypertarget{ref-larson2008}{}}%
+Larson, Martin G. 2008. {``Analysis of Variance.''} \emph{Circulation}
+117 (1): 115121.
+
+\leavevmode\vadjust pre{\hypertarget{ref-liu2016}{}}%
+Liu, Weidong, Michael Dunford, Zhouying Song, and Mingxing Chen. 2016.
+{``Urban{\textendash}rural Integration Drives Regional Economic Growth
+in Chongqing, Western China.''} \emph{Area Development and Policy} 1
+(1): 132154.
+
+\leavevmode\vadjust pre{\hypertarget{ref-obrien2007}{}}%
+O'brien, Robert M. 2007. {``A Caution Regarding Rules of Thumb for
+Variance Inflation Factors.''} \emph{Quality \& Quantity} 41 (5):
+673690.
+
+\leavevmode\vadjust pre{\hypertarget{ref-siegel2001a}{}}%
+Siegel, Beth, and Andy Waxman. 2001. {``Third-Tier Cities: Adjusting to
+the New Economy.''} \emph{Reviews of Economic Development Literature and
+Practice} 6: 138.
+
+\leavevmode\vadjust pre{\hypertarget{ref-tranmer2008a}{}}%
+Tranmer, Mark, and Mark Elliot. 2008. {``Multiple Linear Regression.''}
+\emph{The Cathie Marsh Centre for Census and Survey Research (CCSR)} 5
+(5): 15.
+
+\leavevmode\vadjust pre{\hypertarget{ref-williamson1989a}{}}%
+Williamson, David F, Robert A Parker, and Juliette S Kendrick. 1989.
+{``The Box Plot: A Simple Visual Method to Interpret Data.''}
+\emph{Annals of Internal Medicine} 110 (11): 916921.
+
+\leavevmode\vadjust pre{\hypertarget{ref-zheng2022a}{}}%
+Zheng, Huan, and Yu He. 2022. {``How Does Industrial Co-Agglomeration
+Affect High-Quality Economic Development? Evidence from
+Chengdu-Chongqing Economic Circle in China.''} \emph{Journal of Cleaner
+Production} 371: 133485.
+
+\end{CSLReferences}
+
+\end{document}

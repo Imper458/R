@@ -1,0 +1,260 @@
+---
+title: "Analysis of National Economic Consumption in Chongqing since Its Direct Administration Based on Multiple Linear Regression"
+author: |
+  Mingyao Qu (20716195)
+  YanMa (20718302)
+  Shilin Qiu (20718113)
+
+date: "2025-11-22"
+
+output:
+  pdf_document:
+    latex_engine: xelatex
+    extra_dependencies: ["fontspec", "xeCJK"]
+  html_document: default
+knit:
+  warning: false
+bibliography: reference.bib
+cal: nature.csl
+mainfont: "Times New Roman"
+CJKmainfont: "SimSun"
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE
+)
+```
+
+```{r echo =FALSE ,warning=FALSE}
+library(stringr)
+rmd_text <- readLines("../R语言代码文件存放/Group_5_Report.Rmd")
+text_only <- rmd_text[!str_detect(rmd_text, "^```")]
+text_all <- paste(text_only, collapse = " ")
+words <- unlist(str_split(text_all, "\\s+"))
+cat("Total Word Count: ", length(words))
+```
+
+# Section A:Introduction
+
+## Significance of Topic Selection
+
+In 1997, Chongqing was established as a municipality directly under the central government for the third time. Until the 20th CPC National Congress, Chongqing has always played an important role in promoting the construction of the "Chengdu Chongqing dual city economic circle" [@zheng2022a]. At present, Chongqing's economy is showing a steady upward trend. The overall development trend is stable and good, the economic development is fruitful, the economic aggregate is steadily increasing, the overall economy has achieved high-quality development, and the market vitality is gradually bursting out. Up to now, Chongqing's economy is rising steadily. The strong support of the state for Chongqing has been effective.
+
+From the perspective of manufacturing, Chongqing has established a stable advantage. The development of auto parts, industrialization and electronic information has injected strong impetus into the city and created a good living environment for the development of various enterprises. From the perspective of service industry, Chongqing is also on the rise. As a trade center in Southwest China, various service industries such as finance, logistics and tourism are booming. Chongqing has positioned itself as a national central city, attracting a large number of commercial and financial institutions, attracting a large number of tourists, cultivating a good reputation and improving the economic capacity of the city.
+
+In addition, Chongqing has made great progress in urban construction. In August 2022, the Chongqing Municipal People's government released the Chongqing metropolitan area development plan [@han2001a] which covers 21 districts including Yuzhong District, Yubei district and Dadukou District of Chongqing and Guang'an City of Sichuan Province. The plan proposes that by 2025, the infrastructure capacity will be significantly improved, and the collaborative innovation ability will make major breakthroughs. By 2035, the resource integration ability, economic level and comprehensive competitiveness will be significantly improved, and the construction and development of Chongqing metropolitan area will reach a new level, and the quality of life of the people will be significantly improved.
+
+It should be noted that although Chongqing has made great achievements in its economic development, there are still many areas that need to be improved. The development of economy and industry in the country will inevitably lead to environmental pollution. Reducing environmental pollution while developing has always been one of the difficulties we face, and we must pay enough attention to it. In addition, the development of economy is inseparable from the cultivation of talents. We must increase the support of scientific and technological innovation for talents, so as to achieve the development and environmental protection go hand in hand and achieve sustainable development.
+
+Based on the current situation and development potential of Chongqing, this paper will study the consumption analysis of the national economy since Chongqing was directly under the central government, understand and predict the consumption situation of Chongqing.
+
+## Purpose of Topic Selection
+
+In the national ranking of tertiary industry cities [@siegel2001a], Beijing, Shanghai, Guangzhou and Shenzhen ranked the top four respectively, and Chongqing ranked the fifth. As the first city in Western China, Chongqing's total consumption is obvious to all. In 2011, the total amount of the tertiary industry in Chongqing was only 362.38 billion yuan. After only ten years, it reached an amazing 1478.71 billion yuan in 2021, nearly quadrupling. It is understood that the rapid development of Chongqing's service industry during this period has led to a surge in the tertiary industry, and Chongqing is firmly ranked as the "third city" of consumption in the country.
+
+In view of the rapid growth of Chongqing's consumer market, this paper is committed to exploring the consumption situation of Chongqing's residents, understanding the consumption structure of residents, analyzing the consumption situation of the national economy since Chongqing was directly under the central government, and revealing the change trend of the future consumer market, which is of great significance to improve the consumption level of residents and optimize the consumption structure of residents.
+
+## Report Description
+
+This paper uses multiple linear regression method to establish multiple linear regression analysis by using the four indicators of the added value of the tertiary industry, the consumer price index, the investment in real estate development, and the average wage of on-the-job employees of Urban Non private units as independent variables and the GDP as dependent variables. The study found that developing the tertiary industry and increasing the investment in real estate development can effectively improve the level of GDP.
+
+# Section B:Data Description
+
+The data in this paper is selected from the website of Chongqing Municipal Bureau of statistics, recording the consumption of residents in Chongqing from 1997 to 2022. Among the variables in this paper, the gross domestic product (100 million yuan) is defined as y, the added value of the tertiary industry (100 million yuan), the consumer price index (last year=100), the investment in real estate development (100 million yuan), and the average wages of Urban Non private employees (100 million yuan) are self variables x1, x2, x3, x4, respectively. When collecting data, it was found that there were many missing and abnormal values in the data before 1997, so they were omitted directly. The missing value in 1997 is filled in by means of the mean value of the adjacent term (k=3). After cleaning, output the first 6 lines of item data through `head()`, as follows:
+
+```{r echo=TRUE,warning=FALSE}
+library("readxl")
+data1 <- read_excel("E:/R/R-4.4.1/teamwork_data.xls")
+head(data1)
+```
+
+Get basic information of data through `summary()`：
+
+```{r echo=TRUE,warning=FALSE}
+library('psych')
+summary(data1)
+```
+
+According to the `summary ()`results, Chongqing's economic indicators from 1997 to 2022 showed an obvious growth trend: GDP, added value of the tertiary industry, real estate investment and average wages increased year by year. On the whole, the growth range and trend of each indicator were obvious, which provided a reliable data basis for subsequent regression analysis and prediction. Next, use `plot()` to draw a line chart for GDP：
+
+```{r GDP-plot, echo=TRUE}
+plot(data1$year, data1$y,
+type = "o",
+main = "GDP",
+xlab = "year",
+ylab = "GDP",
+col = "blue")
+```
+
+It can be seen that the GDP increases year by year, which shows that the GDP of Chongqing is growing steadily. The growth curve is similar to a straight line after 2005, so multivariate linear regression analysis can be used. Draw a boxplot for each variable:
+
+```{r}
+par(mfrow = c(2,3))  
+
+boxplot(data1$y,
+        main = "GDP (y) Boxplot",
+        col = "lightblue",
+        ylab = "y")
+
+boxplot(data1$x1,
+        main = "Tertiary Industry Added Value (x1) Boxplot",
+        col = "lightgreen",
+        ylab = "x1")
+
+boxplot(data1$x2,
+        main = "CPI (x2) Boxplot",
+        col = "plum",
+        ylab = "x2")
+
+boxplot(data1$x3,
+        main = "Real Estate Investment (x3) Boxplot",
+        col = "lightpink",
+        ylab = "x3")
+
+boxplot(data1$x4,
+        main = "Average Wage (x4) Boxplot",
+        col = "lightgray",
+        ylab = "x4")
+
+```
+
+According to the analysis results of the box diagram[@williamson1989a],GDP,The average of the added value of the tertiary industry, the investment in real estate development, and the average wages of the on-the-job employees of non private units in cities and towns are greater than the median, showing an obvious right deviation distribution. The box is longer, and the interquartile distance is larger, indicating that these economic indicators show a continuous growth trend during the study period, and the data fluctuate greatly. At the same time, the distance between the maximum value of these variables and the upper quartile is significant, which shows that there are high value points much higher than the overall level in the later stage, which belongs to the typical right long tail structure, but there is no obvious abnormal outlier. In contrast, the box chart of the consumer price index is more stable, indicating that the fluctuation of this variable between different years is limited, the overall stability remains stable, and there is no obvious abnormal value. In general, most economic variables showed a trend of growth and increased volatility, while CPI remained basically stable, which helped to provide a reference for the distribution structure of variables for subsequent multiple linear regression.
+
+# Section C:Research Design
+
+## Multiple Linear Regression：
+
+This paper mainly uses the method of multiple linear regression[@tranmer2008a]to analyze. Multiple linear regression is a basic modeling method in statistics, which is used to analyze the linear relationship between a dependent variable and multiple independent variables. This method can predict the possible value of dependent variable under the given value of independent variable. Its basic form is:
+
+$$
+Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_p X_p + \varepsilon
+$$
+
+-   $Y$ is the dependent variable, representing the outcome we want to predict or explain.\
+-   $X_1, X_2, …, X_p$ are independent variables, representing factors that may influence $Y$.\
+-   $\beta_0$ is the intercept, representing the expected value of $Y$ when all independent variables are zero.\
+-   $\beta_1, \beta_2, …, \beta_p$ are regression coefficients, indicating the marginal effect of each independent variable on $Y$.\
+-   $\varepsilon$ is the error term, reflecting the random variation not explained by the model.
+
+Multiple linear regression quantifies the magnitude and direction of the effects of independent variables on the dependent variable, and can predict the possible values of $Y$ given specific values of the independent variables. It also allows hypothesis testing, where p-values indicate whether certain independent variables have a significant effect on the dependent variable.
+
+**Assumptions:**
+
+1.  **Linearity:** The relationship between the dependent variable and the independent variables is approximately linear.\
+2.  **Independence:** Observations are independent of each other.\
+3.  **Homoscedasticity:** The variance of the error terms is constant.\
+4.  **Normality:** The error terms are approximately normally distributed.\
+
+
+## Analysis of Variance：
+
+In regression analysis, analysis of variance [@larson2008] is used to measure the contribution of each part of the variation in the model to determine whether the independent variable has significant explanatory ability for the dependent variable. The basic idea is to decompose the total variation of dependent variables into different sources:
+
+$$
+\text{Total Sum of Squares} (SST) = \text{Regression Sum of Squares} (SSR) + \text{Error Sum of Squares} (SSE)
+$$
+
+-   **Total Sum of Squares (SST)**: The overall variability of the dependent variable.\
+-   **Regression Sum of Squares (SSR)**: The portion of variability explained by the regression model.\
+-   **Error Sum of Squares (SSE)**: The portion of variability not explained by the regression model (errors).
+
+By calculating the F statistic:
+
+$$
+F = \frac{MSR}{MSE} = \frac{SSR / p}{SSE / (n-p-1)}
+$$
+
+-   $MSR$: Mean square for regression\
+-   $MSE$: Mean square for error\
+-   $p$: Number of independent variables\
+-   $n$: Sample size
+
+If $F$ is significantly greater than 1, it indicates that the independent variables collectively have a significant effect on the dependent variable. Analysis of variance (ANOVA) not only tests the overall significance of the model, but also helps assess the importance of each independent variable by decomposing the variance.
+
+## Stepwise Regression
+
+Stepwise regression [@henderson1989] is a variable selection method used to identify the independent variables that significantly influence the dependent variable, aiming to construct a simplified and robust regression model. The commonly used strategies include:
+
+-   **Forward Selection**: Starts with no variables in the model, adding the most significant variable at each step. Stops when adding new variables is no longer significant or does not improve the model.\
+-   **Backward Elimination**: Starts with all independent variables, removing the least significant variable at each step. Stops when all remaining variables are significant.\
+-   **Stepwise Selection**: Combines forward selection and backward elimination, allowing variables to be added or removed to find the optimal model.
+
+## Summary
+
+Multiple linear regression combined with ANOVA and VIF checks can effectively quantify the influence of independent variables on the dependent variable, while stepwise regression provides a strategy for variable selection, making the model both concise and robust.
+
+# Section D: Results And Analysis
+
+In order to explore the relationship between GDP growth and the above variables, we establish a multiple linear regression model for the above variables.
+
+```{r}
+lm1 <- lm(y~x1+x2+x3+x4,data=data1) 
+summary(lm1)
+```
+
+From the p value of each coefficient, we can see that the p value of x2 is 0.763057, which is not significant. Intuitively, we think that x2 should be eliminated. The variance analysis table of the above model is obtained through `Anova()`:
+
+```{r echo=TRUE, warning=FALSE}
+suppressPackageStartupMessages(library(car))
+Anova(lm1,type="III")
+
+```
+
+Similarly, the variables x1,x3,x4 are significant, while x2 is not. In addition, we also need to judge whether the independent variables have multicollinearity. The multicollinearity relationship between independent variables may lead to the regression results going astray. The analysis of variance table and variance expansion factor (VIF) method can be used to judge the multicollinearity. It is generally believed that the critical value of VIF is 10, and if it is greater than the critical value, there is multicollinearity. Then calculate their variance expansion factor through `vif()`:
+
+```{r echo=TRUE,warning=FALSE}
+library('car')
+vif(lm1)
+```
+
+From the calculation results, we can see that the variance expansion factor of X1 and X4 exceeds 260, and there may be multicollinearity. So far, it is not clear which variable should be eliminated. Stepwise regression analysis is used:
+
+```{r rcho=TRUE}
+lm1_step <- step(lm1,direction="both")
+summary(lm1_step)
+
+```
+
+The stepwise regression method combines the forward method and the backward method, and finally determines the variables corresponding to the minimum AIC value by calculating the initial AIC value of the model and the AIC value after removing the variables. The optimal subset selected by this method is x1, x3, x4, and the three coefficients are significant. We found that the stepwise regression method excludes the variable x2, and the remaining three variables are significant. At this time, we will calculate their VIF value:
+
+```{r echo=TRUE,warning=FALSE}
+library('car')
+vif(lm1_step)
+```
+
+It is found that X1 and X4 still have multicollinearity. So we do principal component analysis on variables. Principal component analysis [@abdi2010] is a commonly used data dimensionality reduction method, which converts multiple original variables that may be highly correlated into a few new variables that are independent of each other and can retain the original data information to the greatest extent. These principal components are arranged in order according to the explained variance. The first principal component contains the most variation information in the data, the second principal component takes the second place, and so on. The core idea of principal component analysis is to extract the most important change direction in the data through linear combination, so as to reduce the dimension, eliminate the multicollinearity and improve the efficiency of the model, while maintaining the main characteristics of the data structure as much as possible while reducing the dimension. The results of principal component analysis are as follows:
+
+```{r echo=TRUE}
+datas <- data.frame(scale(data1))
+pr1 <- princomp(~x1+x3+x4,data=datas,cor=T)
+summary(pr1,loadings=TRUE)
+
+```
+
+It is found from the cumulative proportion that the first two variables account for 99.9%, and the first variable accounts for 97.0%. Therefore, it is sufficient to take the first two principal components. Eliminate the variable X4 and calculate the variance expansion factor [@obrien2007]:
+
+```{r echo=TRUE}
+lm2 <- lm(y~x1+x3,data=data1)
+summary(lm2)
+vif(lm2)
+
+```
+
+In the final results, x1 and x3 are significant variables, and the VIF values are less than 10, and the adjusted $R^2$is 0.9987, indicating that the linear correlation between these two variables and Y is very high, which can be used for regression analysis. The specific linear regression prediction equation is:
+
+$$
+Y = 695.50058   + 1.66290x_1 + 0.59420 x_3 
+$$
+
+# Section E: Conclusion
+
+The study found that the added value of the tertiary industry and the investment in real estate development have a significant positive correlation with GDP, so increasing the investment in these two items is crucial to the development of Chongqing's GDP [@liu2016]. Based on the actual situation of Chongqing, the weakness of Chongqing lies in the coexistence of large areas of cities, mountainous areas and reservoir areas, and the local "flower shaped" poverty alleviation work still faces many challenges. At the time of GDP growth, Chongqing can carry out economic work from many aspects:
+
+-   People's well-being is the ultimate destination of high-quality development, so we should increase investment in poverty alleviation projects, pay attention to people's livelihood and develop people's livelihood. People's livelihood is the foundation of people's happiness, and striving to do well in livelihood construction projects is the top priority of people's happiness and well-being. The construction of people's livelihood is not only the material abundance, but also the improvement of people's happiness. We should improve elderly care services, strengthen education, and build a more complete medical system to solve the worries of the people from three major aspects, so that people can feel more at ease. It is a long-term plan to grasp people's livelihood and realize economic growth, which is also a plan to benefit the people.
+
+-   Stabilize the leading position of industry, strengthen the research and development of innovative products, attract the investment of investors, strengthen the talent introduction strategy, attract many enterprises to set up headquarters in Chongqing, and drive economic growth in investment. A large number of companies and investments mean an increase in labor demand. Under such a severe national employment situation, the increase in employment can effectively alleviate the proportion of unemployed people. 
+
+-   Protect the ecological environment and vigorously develop tourism.The "mountain city" should give full play to its unique characteristics, adjust measures to local conditions, and combine local water, soil and climate to do a good job in "local specialties", such as vegetable greenhouse technology, artificial forest sea, etc. And develop eco-tourism on this basis. For example, build a viewing cable car between the rolling mountains and the city, so that tourists can experience the shocking visual effect in the skyscrapers and mountainous roads.
+
+# Section F: References
